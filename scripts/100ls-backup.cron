@@ -1,0 +1,6 @@
+# /etc/cron.d/100ls-backup — 每日 03:30 备份 100LS 数据库与配置
+# 安装: cp scripts/100ls-backup.cron /etc/cron.d/100ls-backup && chmod 644 /etc/cron.d/100ls-backup
+# 命名隔离，不影响其它服务的 cron。日志追加到 /opt/100ls/logs/backup.log
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 3 * * * root /opt/100ls/app/scripts/backup.sh >> /opt/100ls/logs/backup.log 2>&1

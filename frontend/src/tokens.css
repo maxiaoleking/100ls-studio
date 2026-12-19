@@ -1,0 +1,83 @@
+/**
+ * Design tokens（升级计划 5.1）—— 全站颜色 / 圆角 / 阴影 / 字阶 / 间距 / 动效的唯一取值处。
+ * 页面里不要再写裸 hex：`npm run lint:styles`（scripts/check-tokens.mjs）会拦。
+ * 取值以现有深色靛蓝体系为基准，按 5.1 的建议收敛；对比度实测见 DESIGN §5.6。
+ */
+:root {
+  /* 主色：沿用现有靛蓝，active 收一档（5.1 建议的 #5B6EE1） */
+  --color-primary: #533afd;
+  --color-primary-hover: #4032c8;
+  --color-primary-active: #3729ad;
+  --color-primary-dim: #2b2185;
+  /* 填充档：只给「彩色底 + 反白文字」的按钮/选中态用。
+     #6d8bff 上压白字只有 3.09:1，撑不住 14px 正文；填充要单独取深一档。 */
+  --color-primary-fill: #533afd;
+  --color-primary-soft: #eeecff;
+
+  /* 语义色：与 2.2 词级染色、段位配色同源 */
+  --color-success: #0a7a42;
+  --color-success-soft: #e3f4ea;
+  --color-warning: #b54708;
+  --color-warning-soft: #fdf0e2;
+  --color-danger: #b42318;
+  --color-danger-solid: #d92d20;
+  --color-danger-fill: #b42318;
+  --color-danger-soft: #fdecea;
+
+  /* 深色层级：页面 / 卡片 / 卡片内浮起 / 描边，禁止各页自创底色 */
+  --color-bg: #f7f6f2;
+  --color-sunken: #efeee8;
+  --color-surface: #ffffff;
+  --color-raised: #f4f1ea;
+  --color-line: #e6e2d9;
+  --color-line-strong: #c9c3b6;
+  --color-overlay: rgba(34, 32, 27, 0.45);
+
+  /* 文字三级：正文与 caption 一律 text-2（≥4.5:1）；text-3 只许 ≥17px 大字 */
+  --color-ink-hi: #171410;
+  --color-text-1: #22201b;
+  --color-text-2: #55524a;
+  --color-text-3: #6a665b;
+
+  /* 圆角：卡片 lg / 按钮 md / 标签 sm */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* 阴影：卡片 / 浮层 */
+  --shadow-card: 0 1px 2px rgba(34, 32, 27, 0.05), 0 4px 16px rgba(34, 32, 27, 0.05);
+  --shadow-pop: 0 12px 32px rgba(83, 58, 253, 0.12), 0 4px 8px rgba(34, 32, 27, 0.06);
+  --shadow-glow: 0 8px 24px rgba(83, 58, 253, 0.3);
+
+  /* 字阶：数字指标配 tabular-nums 等宽 */
+  --font-display: 32px;
+  --font-h1: 22px;
+  --font-h2: 17px;
+  --font-body: 14px;
+  --font-caption: 12px;
+  --leading: 1.5;
+
+  /* 间距：8pt 网格（4 起），页面边距移动 16 / 桌面 24 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* 字幕字号三档（5.6，可切换并持久化） */
+  --subtitle-sm: 14px;
+  --subtitle-md: 17px;
+  --subtitle-lg: 20px;
+
+  /* 拇指区最小命中高度（5.5：<768 的按钮一律不低于这个值） */
+  --tap-min: 48px;
+
+  /* 动效（5.4：常规过渡 200–300ms，缓动统一） */
+  --motion-fast: 200ms;
+  --motion-base: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* Tab 切换内容淡入 150ms；数字滚动 600ms 封顶（5.4 明写的两个时长） */
+  --motion-tab: 150ms;
+  --motion-count: 600ms;
+}

@@ -1,0 +1,13 @@
+# 慢网兜底：跳过 apt/pip 两层重建，只把源码盖在已验证的旧镜像上。
+# 仅当 requirements.txt 与镜像内 `pip freeze` 逐条一致时才可用，否则走 Dockerfile 完整构建。
+# 用法（服务器上，cwd = /opt/100ls/app/backend）：
+#   docker tag ls100-backend:latest ls100-backend:pinned-YYYYMMDD   # 先留回滚点
+#   DOCKER_BUILDKIT=0 docker build -f Dockerfile.thin -t ls100-backend:latest .
+FROM ls100-backend:pinned-20261004
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+COPY . /srv
+RUN chmod +x /srv/entrypoint.sh
+WORKDIR /srv
+EXPOSE 8000
+ENTRYPOINT ["./entrypoint.sh"]

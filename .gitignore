@@ -1,0 +1,33 @@
+# Secrets & env
+.env
+*.pem
+*.key
+*.crt
+
+# Dependencies & builds
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local media, databases, recordings & backups
+media-source/
+data/
+backups/
+logs/
+*.sqlite
+*.db
+*.mp4
+*.mkv
+*.mp3
+*.m4a
+*.webm
+*.bak*
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

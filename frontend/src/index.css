@@ -1,0 +1,409 @@
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink-1 antialiased;
+  font-size: var(--font-body);
+  line-height: var(--leading);
+  background-image:
+    radial-gradient(1200px 600px at 80% -10%, rgba(83, 58, 253, 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(10, 122, 66, 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* 键盘焦点必须可见（5.6）：只在 :focus-visible 上出现，鼠标点击不会留下框 */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-dim);
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-line bg-canvas-surface shadow-card;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-btn px-4 py-2 text-sm font-medium transition
+      disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply btn bg-primary-fill text-white shadow-glow hover:brightness-95;
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-canvas-surface text-ink-1 hover:bg-ink-1/5;
+  }
+  .btn-danger {
+    @apply btn bg-danger-fill text-white hover:brightness-95;
+  }
+  .btn-mint {
+    @apply btn bg-success text-canvas hover:brightness-110;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .input {
+    @apply w-full rounded-btn border border-line bg-canvas-sunken px-4 py-2.5 text-ink-1
+      placeholder-ink-2 outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-primary/20;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-2;
+  }
+  /* —— Phase 20 视觉升级：扁平填充改渐变 + 光泽层，色值全部走令牌，填充对比度红线不破 —— */
+  .btn-primary {
+    background-image: linear-gradient(135deg, var(--color-primary-fill) 0%, var(--color-primary-dim) 135%);
+    box-shadow: var(--shadow-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  .btn-mint {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-success) 0%,
+      color-mix(in srgb, var(--color-success) 74%, black) 135%
+    );
+    box-shadow:
+      0 6px 20px color-mix(in srgb, var(--color-success) 26%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .btn-mint:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .btn-mint:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  .btn-danger {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-danger-fill) 0%,
+      color-mix(in srgb, var(--color-danger-fill) 76%, black) 135%
+    );
+  }
+  .btn-ghost {
+    box-shadow: 0 1px 2px rgba(34, 32, 27, 0.05);
+  }
+  .card {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 44%);
+    box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  /* 细进度条渐变（任务卡 / 路径课程行）：底色类保留作兜底，渐变盖在上面 */
+  .bar-grad {
+    background-image: linear-gradient(90deg, var(--color-primary-dim), var(--color-primary) 55%, var(--color-success));
+  }
+  .bar-grad-done {
+    background-image: linear-gradient(90deg, var(--color-success), color-mix(in srgb, var(--color-success) 78%, white));
+  }
+  /* —— 方案 A（2026-11-23）：只借四件，不换 tokens 骨架 ——
+     Stripe 渐变网格：多层 radial 用 token 色的 color-mix 透明版叠出网格氛围，静态无动效；
+     只铺在今日页 Hero 卡（.card 的 gloss 背景会被这条同层后序规则覆盖，属预期）。 */
+  .hero-mesh {
+    background-image:
+      radial-gradient(640px 300px at 12% -10%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent 62%),
+      radial-gradient(560px 280px at 55% -20%, color-mix(in srgb, var(--color-success) 14%, transparent), transparent 60%),
+      radial-gradient(520px 260px at 88% -8%, color-mix(in srgb, var(--color-warning) 16%, transparent), transparent 62%),
+      linear-gradient(180deg, color-mix(in srgb, var(--color-primary-soft) 55%, transparent), transparent 78%);
+  }
+  /* 今日页 Hero 大数字：展示级字号 + 负字距（Stripe 式），只作用于今日页，不动全局字阶 */
+  .hero-display {
+    font-size: clamp(40px, 5vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  /* Claude 编辑式句表排版：英文是「要读的东西」，字号/行高按阅读级给；中文降为小字行。
+     字号与 Lesson.tsx 的 rowH 公式逐项对应（英文两行 58.4 / 中文一行 22），改这里必须同步改 rowH。 */
+  .sentence-en {
+    font-size: 17px;
+    line-height: 1.6;
+    font-weight: 500;
+  }
+  .sentence-zh {
+    font-size: 13px;
+    line-height: 20px;
+  }
+  /* 当前句行：白底 + 左侧主色竖条 + 卡片阴影（替代原来的主色淡底） */
+  .sentence-active {
+    background-color: var(--color-surface);
+    box-shadow: inset 3px 0 0 var(--color-primary), var(--shadow-card);
+  }
+}
+
+/* 拇指区（升级计划 5.5）：<768 时按钮一律给到 --tap-min。
+   这段在 @tailwind utilities 之后，同特异性下源序在后，所以能压过页面里的 min-h-* 工具类。 */
+@media (max-width: 767px) {
+  .btn,
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger,
+  .btn-mint {
+    min-height: var(--tap-min);
+  }
+}
+
+/* subtitle overlay fade */
+.subtitle-fade {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.9);
+}
+
+/* fake waveform bars for audio shadowing mode */
+@keyframes waveBar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+.wave-bar {
+  transform-origin: center;
+  animation: waveBar 1s ease-in-out infinite;
+}
+
+/* 徽章点亮：只有第一次达成那次 GET 会带回 newly_unlocked，所以动效天然只播一次 */
+@keyframes badgePop {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.badge-pop {
+  position: relative;
+  animation: badgePop 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+/* 光晕扩散：描一圈外环再淡出，徽章点亮不只靠缩放 */
+@keyframes haloOut {
+  0% { opacity: 0.65; transform: scale(0.94); }
+  100% { opacity: 0; transform: scale(1.05); }
+}
+.badge-pop::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--color-success);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: haloOut 600ms var(--ease-standard) both;
+}
+
+/* Skeleton（5.3）：骨架条必须和真实内容等高，否则数据到位那一刻会跳 */
+@keyframes skelShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skel {
+  background: linear-gradient(
+    90deg,
+    var(--color-raised) 0%,
+    var(--color-line) 50%,
+    var(--color-raised) 100%
+  );
+  background-size: 200% 100%;
+  animation: skelShimmer 1.4s ease-in-out infinite;
+}
+
+/* Modal / Toast 进出场：200ms 淡入 + 轻微缩放（5.4 的常规过渡区间） */
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.96) translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.pop-in {
+  animation: popIn var(--motion-fast) var(--ease-standard) both;
+}
+.fade-in {
+  animation: fadeIn var(--motion-fast) linear both;
+}
+
+/* ProgressRing：环从 0 走到目标值用 600ms 缓动（5.4 只允许庆祝类动效超 400ms，这个是数值进度） */
+.ring-arc {
+  transition: stroke-dasharray var(--motion-count) var(--ease-standard);
+}
+
+/* —— 5.4 微胜利清单：每种都要能跳过/能关（关 = html[data-motion=off] 或系统减弱动效）—— */
+
+/* 十句 Stars 结算：星星依次点亮，第 N 颗延后 N×140ms */
+@keyframes starPop {
+  0% { transform: scale(0.2) rotate(-18deg); opacity: 0; }
+  70% { transform: scale(1.22) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.star-pop {
+  animation: starPop 420ms var(--ease-standard) both;
+  animation-delay: calc(var(--i, 0) * 140ms);
+}
+
+/* 单句过关：对勾描边 + 轻震 */
+@keyframes checkDraw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.check-draw path {
+  stroke-dasharray: 24;
+  animation: checkDraw 300ms var(--ease-standard) both;
+}
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+.pass-nudge {
+  animation: nudge 260ms var(--ease-standard) both;
+}
+
+/* Streak 保住：火焰跳动 + 天数滚动（滚动是 useCountUp 做的，这里只管跳） */
+@keyframes flame {
+  0%, 100% { transform: scale(1) rotate(0); }
+  40% { transform: scale(1.18) rotate(-4deg); }
+  70% { transform: scale(1.06) rotate(3deg); }
+}
+.flame {
+  display: inline-block;
+  animation: flame 900ms var(--ease-standard) 2;
+}
+
+/* Tab / 模式切换内容淡入 150ms（5.4 明写的时长，比常规过渡更快，避免点tab觉得拖） */
+@keyframes tabIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+.tab-fade {
+  animation: tabIn var(--motion-tab) var(--ease-standard) both;
+}
+
+/* 任务完成：卡片翻一下（只在「刚变成完成」那一次播，见 Dashboard 的 flip 状态） */
+@keyframes flipDone {
+  0% { transform: perspective(600px) rotateX(0deg); }
+  45% { transform: perspective(600px) rotateX(88deg); }
+  55% { transform: perspective(600px) rotateX(-88deg); }
+  100% { transform: perspective(600px) rotateX(0deg); }
+}
+.task-flip {
+  animation: flipDone 420ms var(--ease-standard) both;
+}
+
+/* 用户开关：关掉时不留任何中间态（比 0ms 略大是为了避免个别浏览器 transitionend 不触发） */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-pop,
+  .skel,
+  .pop-in,
+  .fade-in,
+  .star-pop,
+  .check-draw path,
+  .pass-nudge,
+  .flame,
+  .task-flip,
+  .tab-fade,
+  .aurora-drift {
+    animation: none;
+  }
+  .badge-pop::after {
+    display: none;
+  }
+  .ring-arc {
+    transition: none;
+  }
+  .wave-bar {
+    animation-duration: 3s;
+  }
+}
+
+/* Phase 20：链接型卡片悬停浮起。写成无层样式是为了压过各页的 transition 工具类，
+   否则每页的动画时长都不一样，浮起的手感会碎。 */
+a.card {
+  transition:
+    transform var(--motion-base) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-base) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard);
+}
+a.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-pop), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 移动端底部导航：当前页顶部一道渐变指示条（NavLink 激活自带 aria-current） */
+nav[aria-label="主导航"] a {
+  position: relative;
+}
+nav[aria-label="主导航"] a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background-image: linear-gradient(90deg, var(--color-primary), var(--color-success));
+  transform: translateX(-50%);
+}
+
+@layer utilities {
+  /* 渐变字：只给大字标题/大数字用（小字渐变会糊，对比度也撑不住） */
+  .text-grad {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-primary-hover),
+      var(--color-primary) 48%,
+      var(--color-success) 115%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Phase 21 浅色改版：标题用圆体（学习类产品的友好感来自这里），正文仍走 Inter */
+h1 {
+  font-family:
+    "Nunito Variable", "Inter Variable", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+@keyframes auroraDrift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5%, 4%, 0) scale(1.1);
+  }
+}
+.aurora-drift {
+  animation: auroraDrift 12s ease-in-out infinite alternate;
+}

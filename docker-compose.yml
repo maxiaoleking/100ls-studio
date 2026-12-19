@@ -1,0 +1,70 @@
+name: ls100
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: ${DB_USER:-ls100}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set in .env}
+      POSTGRES_DB: ${DB_NAME:-ls100}
+    volumes:
+      - /data/100ls-data/database:/var/lib/postgresql/data
+    networks: [ls100_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ls100}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${DB_USER:-ls100}:${DB_PASSWORD}@db:5432/${DB_NAME:-ls100}
+      SECRET_KEY: ${SECRET_KEY:?set in .env}
+      MEDIA_SOURCE: /media-source
+      RECORDINGS_DIR: /data/recordings
+      PROCESSED_DIR: /data/processed
+      BOOTSTRAP_USER: ${BOOTSTRAP_USER:-leo}
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:-}
+      SEGMENT_SECONDS: ${SEGMENT_SECONDS:-120}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+    volumes:
+      - /data/100ls-media-source:/media-source:ro
+      - /data/100ls-data:/data
+      - /opt/100ls/logs:/srv/logs
+    ports:
+      - "127.0.0.1:8301:8000"
+    networks: [ls100_net]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on: [backend]
+    volumes:
+      - /data/100ls-media-source:/media-source:ro
+      - /data/100ls-data/recordings:/recordings:ro
+      - /data/100ls-data/processed:/processed:ro
+    ports:
+      - "127.0.0.1:8300:80"
+    networks: [ls100_net]
+
+networks:
+  ls100_net:
+    name: ls100_net
